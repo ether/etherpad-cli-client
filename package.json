@@ -1,7 +1,7 @@
 {
   "name": "etherpad-cli-client",
   "description": "Node Client for Etherpad",
-  "version": "4.0.3",
+  "version": "4.0.4",
   "bugs": {
     "url": "https://github.com/ether/etherpad-cli-client/issues"
   },
@@ -59,7 +59,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/johnmclear/etherpad-cli-client.git"
+    "url": "https://github.com/ether/etherpad-cli-client.git"
   },
   "bin": {
     "etherpad-cli": "dist/cli.js"

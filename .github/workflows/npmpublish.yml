@@ -46,6 +46,17 @@ jobs:
     if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
+    # OIDC trusted publishing: npm exchanges the GitHub-issued id-token for a
+    # short-lived publish credential, so there is no stored NPM_TOKEN to expire.
+    # contents: write is needed for the tag push.
+    #
+    # One-time setup on https://www.npmjs.com/package/etherpad-cli-client/access:
+    #   Trusted Publishers -> Add -> Provider: GitHub Actions
+    #   Org: ether,  Repo: etherpad-cli-client,  Workflow filename: npmpublish.yml
+    #   Environment: (blank)
+    permissions:
+      contents: write
+      id-token: write
     steps:
       -
         uses: actions/checkout@v7
@@ -83,6 +94,4 @@ jobs:
       -
         run: pnpm i --frozen-lockfile
       -
-        run: pnpm publish --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
+        run: pnpm publish --no-git-checks --provenance
