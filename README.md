@@ -78,7 +78,13 @@ pad.on("connected", function(){
 ```
 
 ## Prefix contents to Pad
-TODO
+```ts
+import {connect} from 'etherpad-cli-client';
+const pad = connect("http://127.0.0.1:9001/p/test");
+pad.on("connected", function(){
+  pad.prepend("hello world spam"); // Prefixes the existing Pad contents
+});
+```
 
 ## Write contents to specific location in Pad
 TODO
