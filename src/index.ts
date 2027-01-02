@@ -32,6 +32,7 @@ export interface PadState {
 
 export type PadClient = EventEmitter & {
   append: (text: string) => void;
+  prepend: (text: string) => void;
   close: () => void;
 };
 
@@ -242,14 +243,7 @@ export const connect = (host?: string): PadClient => {
       socket.close();
     };
 
-    ee.append = (text: string) => {
-      // Insert just before the trailing '\n' so the pad's "doc always ends
-      // with \n" invariant is preserved. Etherpad's server (post-2.7.x)
-      // rejects USER_CHANGES whose application would leave the doc without
-      // a trailing newline, and tags inserts with no `author` attribute as
-      // bad changesets — both produced silent disconnects with the previous
-      // append-at-text.length / no-attribs behaviour.
-      const insertPos = Math.max(0, padState.atext.text.length - 1);
+    const applyLocalChange = (insertPos: number, text: string): void => {
       const attribs: Array<[string, string]> | undefined =
           authorId ? [['author', authorId]] : undefined;
       const localChangeset = Changeset.makeSplice(
@@ -270,6 +264,20 @@ export const connect = (host?: string): PadClient => {
         apool: wireApool.toJsonable(),
       };
       sendMessage(msg);
+    };
+
+    ee.append = (text: string) => {
+      // Insert just before the trailing '\n' so the pad's "doc always ends
+      // with \n" invariant is preserved. Etherpad's server (post-2.7.x)
+      // rejects USER_CHANGES whose application would leave the doc without
+      // a trailing newline, and tags inserts with no `author` attribute as
+      // bad changesets — both produced silent disconnects with the previous
+      // append-at-text.length / no-attribs behaviour.
+      applyLocalChange(Math.max(0, padState.atext.text.length - 1), text);
+    };
+
+    ee.prepend = (text: string) => {
+      applyLocalChange(0, text);
     };
   });
 
